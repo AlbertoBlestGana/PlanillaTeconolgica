@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planilla de Registro ABG</title>
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.png">
+
+<style>
+body{font-family:Arial;background:#f2f2f2;margin:0}
+header{background:#0b3c49;color:#fff;padding:10px;display:flex;align-items:center}
+header img{height:40px;margin-right:10px}
+section{padding:15px}
+input,button{width:100%;padding:10px;margin:5px 0}
+button{background:#0b3c49;color:#fff;border:none;border-radius:5px}
+.hidden{display:none}
+.admin{background:#fff;padding:10px;border-radius:5px;margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<header>
+<img src="logo.png">
+<h3>Planilla de Registro ABG</h3>
+</header>
+
+<section id="login">
+<h3>Ingreso</h3>
+<input id="email" placeholder="Correo institucional">
+<input id="password" type="password" placeholder="Contraseña">
+<label><input type="checkbox" id="remember"> Recordar usuario</label>
+<button onclick="login()">Ingresar</button>
+</section>
+
+<section id="app" class="hidden">
+<h3>Registro de Préstamo</h3>
+<input id="alumno" placeholder="Alumno (QR)">
+<button onclick="scanQR('alumno')">Escanear QR Alumno</button>
+
+<input id="curso" placeholder="Curso">
+<input id="docente" placeholder="Docente responsable">
+
+<input id="equipo" placeholder="Equipo (QR)">
+<button onclick="scanQR('equipo')">Escanear QR Equipo</button>
+
+<button onclick="registrar()">Registrar préstamo</button>
+<button onclick="logout()">Cerrar sesión</button>
+
+<div id="adminPanel" class="admin hidden">
+<h3>Modo Administrador</h3>
+<p>Gestión habilitada</p>
+</div>
+</section>
+
+<video id="video" class="hidden"></video>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyAM770QtBT3E3CG6T35Vg3KrNSVMnWGvIQ",
+ authDomain: "planilla-insumos-tecnologicos.firebaseapp.com",
+ projectId: "planilla-insumos-tecnologicos",
+ storageBucket: "planilla-insumos-tecnologicos.firebasestorage.app",
+ messagingSenderId: "1084849476626",
+ appId: "1:1084849476626:web:02c214da30d04c15c6f4cb"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.login = async () => {
+ try{
+  const email=email.value;
+  const pass=password.value;
+  const cred=await signInWithEmailAndPassword(auth,email,pass);
+  if(remember.checked){localStorage.setItem("email",email)}
+  acceso(cred.user.uid);
+ }catch{
+  alert("Credenciales incorrectas");
+ }
+}
+
+async function acceso(uid){
+ const ref=doc(db,"usuarios",uid);
+ const snap=await getDoc(ref);
+ if(!snap.exists()){alert("Error de acceso. Verifique usuario o permisos.");logout();return;}
+ login.classList.add("hidden");
+ app.classList.remove("hidden");
+ if(snap.data().rol==="admin"){adminPanel.classList.remove("hidden")}
+}
+
+window.logout=()=>{
+ signOut(auth);
+ app.classList.add("hidden");
+ login.classList.remove("hidden");
+}
+
+window.registrar=()=>{
+ alumno.value="";curso.value="";docente.value="";equipo.value="";
+ alert("Préstamo registrado");
+}
+
+window.scanQR=(campo)=>{
+ alert("Escáner QR activado (lógica preparada)");
+}
+
+if(localStorage.getItem("email"))email.value=localStorage.getItem("email");
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</body>
+</html>
